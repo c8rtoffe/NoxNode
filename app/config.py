@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+STATIC_DIR = BASE_DIR / "static"
+DEVICES_FILE = DATA_DIR / "devices.json"
+AUTH_FILE = DATA_DIR / ".server_auth.json"
+
+DEFAULT_PORT = 8000
+DEVICE_IDLE_TIMEOUT_SEC = 60.0
+CHECKIN_STALE_SEC = 75.0
+LIVE_SESSION_IDLE_SEC = 60.0
+LIVE_WAKE_WAIT_SEC = 40.0
+MAX_QUEUED_TASKS = 50
+MAX_DEVICES = 500
+MAX_DASHBOARDS = 50
+MAX_METADATA_BYTES = 65536
+MAX_UPLOAD_B64_LEN = 50_000_000
+TRANSFER_CHUNK_SIZE = 1024 * 1024
+MAX_CHUNK_B64_LEN = 2_000_000
+SESSION_TTL_SEC = 12 * 3600
+SESSION_COOKIE_NAME = "dash_session"
+DEVICE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+LOGIN_WINDOW_SEC = 60.0
+LOGIN_MAX_FAILURES = 5

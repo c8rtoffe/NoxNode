@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "-apple-system", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html,
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #03060a;
+      color: #ecfdf5;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    .safe-login {
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+      padding-left: max(1.25rem, env(safe-area-inset-left));
+      padding-right: max(1.25rem, env(safe-area-inset-right));
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .btn-press {
+      transition: transform 90ms ease-out, background-color 150ms ease, opacity 150ms ease;
+    }
+
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-press {
+        transition: opacity 150ms ease !important;
+        transform: none !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass-card {
+        background-color: #070e13 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body
+  class="safe-login flex min-h-[100dvh] items-center justify-center bg-[#03060a] text-[#ecfdf5] selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Ambient cyber glow + grid -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden cyber-grid">
+    <div class="absolute -top-36 left-1/2 h-[30rem] w-[46rem] -translate-x-1/2 rounded-full bg-emerald-500/14 blur-[135px]"></div>
+    <div class="absolute bottom-[-10%] left-1/3 h-[20rem] w-[26rem] rounded-full bg-cyan-500/10 blur-[125px]"></div>
+  </div>
+
+  <main id="card-wrap" class="relative z-10 w-full max-w-[23rem]">
+    <form id="login-form"
+      class="glass-card rounded-3xl border border-emerald-400/20 border-t-emerald-400/35 bg-[#070e13]/85 p-7 shadow-2xl shadow-black/60 backdrop-blur-2xl backdrop-saturate-150">
+      <div class="mb-6 flex flex-col items-center text-center">
+        <div
+          class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/25 border-t-emerald-300/40 bg-emerald-400/10 shadow-inner">
+          <i data-lucide="lock" class="h-5 w-5 text-emerald-400"></i>
+        </div>
+        <h1 class="font-display text-2xl font-bold tracking-tight text-white">Sign In</h1>
+        <p class="mt-1 text-xs text-slate-400">Enter your server password to continue</p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="relative">
+          <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go" autofocus required placeholder="Password"
+            aria-label="Password"
+            class="w-full rounded-2xl border border-emerald-400/20 bg-black/55 py-3.5 pl-4 pr-11 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20" />
+          <button id="toggle-pw" type="button" title="Show password" aria-label="Toggle password visibility" aria-pressed="false"
+            class="btn-press absolute right-2 top-1/2 -translate-y-1/2 rounded-xl p-2 text-slate-400 hover:bg-emerald-400/10 hover:text-emerald-300">
+            <i id="toggle-icon" data-lucide="eye" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <p id="err" class="hidden text-center text-xs font-medium text-rose-400"></p>
+
+        <button id="submit-btn" type="submit"
+          class="btn-press flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50">
+          <span>Continue</span>
+          <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    window.lucide?.createIcons();
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cardWrap = document.getElementById("card-wrap");
+    const pwInput = document.getElementById("pw");
+    const errEl = document.getElementById("err");
+    const submitBtn = document.getElementById("submit-btn");
+    const toggleBtn = document.getElementById("toggle-pw");
+
+    toggleBtn.addEventListener("click", () => {
+      const show = pwInput.type === "password";
+      pwInput.type = show ? "text" : "password";
+      toggleBtn.title = show ? "Hide password" : "Show password";
+      toggleBtn.setAttribute("aria-pressed", String(show));
+      toggleBtn.innerHTML = `<i data-lucide="${show ? "eye-off" : "eye"}" class="h-4 w-4"></i>`;
+      window.lucide?.createIcons();
+      pwInput.focus();
+    });
+
+    // Apple-style spring shake on wrong password
+    let shakeRaf = null;
+    function triggerSpringShake() {
+      if (reducedMotion.matches) return;
+      if (shakeRaf) cancelAnimationFrame(shakeRaf);
+      let x = 0;
+      let v = 460;
+      let lastT = performance.now();
+      const omega = (2 * Math.PI) / 0.28;
+      const c = 2 * 0.42 * omega;
+      const k = omega * omega;
+
+      function step(now) {
+        const dt = Math.min((now - lastT) / 1000, 0.032);
+        lastT = now;
+        const accel = -k * x - c * v;
+        v += accel * dt;
+        x += v * dt;
+        cardWrap.style.transform = `translate3d(${x}px, 0, 0)`;
+        if (Math.abs(x) < 0.25 && Math.abs(v) < 2) {
+          cardWrap.style.transform = "";
+          shakeRaf = null;
+          return;
+        }
+        shakeRaf = requestAnimationFrame(step);
+      }
+      shakeRaf = requestAnimationFrame(step);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errEl.classList.add("hidden");
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pwInput.value }),
+        });
+        if (res.ok) {
+          window.location.href = "/";
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        errEl.textContent = data.detail || "Invalid password";
+        errEl.classList.remove("hidden");
+        triggerSpringShake();
+        pwInput.select();
+      } catch {
+        errEl.textContent = "Connection error. Please try again.";
+        errEl.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

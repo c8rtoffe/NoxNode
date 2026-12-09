@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Build & executables
+*.exe
+*.spec
+build/
+dist/
+
+# Runtime state & secrets
+data/
+.server_auth.json
+devices.json
+.device_id
+*.tmp
+
+# Environment, IDE & logs
+.env
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Device Details</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "-apple-system", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html,
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #03060a;
+      color: #ecfdf5;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .safe-main {
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+      padding-bottom: max(3.5rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+
+<body class="min-h-[100dvh] bg-[#03060a] text-[#ecfdf5] selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Ambient cyber glow + grid -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden cyber-grid">
+    <div class="absolute -top-44 left-1/2 h-[32rem] w-[58rem] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[140px]"></div>
+    <div class="absolute bottom-[-10%] right-[-5%] h-[22rem] w-[26rem] rounded-full bg-cyan-500/10 blur-[130px]"></div>
+  </div>
+
+  <main class="safe-main relative z-10 mx-auto max-w-6xl sm:px-6 lg:px-8">
+    <!-- Top Bar -->
+    <div class="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" title="Home" aria-label="Home"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-[#070e13]/85 text-emerald-300 hover:bg-emerald-400/10 active:scale-[0.96]">
+          <i data-lucide="home" class="h-4 w-4"></i>
+        </a>
+        <div class="min-w-0">
+          <h1 id="dev-name" class="font-display truncate text-lg font-bold tracking-tight text-white sm:text-xl">Device
+          </h1>
+          <p id="dev-id" class="truncate text-xs text-emerald-300/65 tabular"></p>
+        </div>
+      </div>
+
+      <div id="dev-actions" class="flex items-center gap-2.5 sm:shrink-0"></div>
+    </div>
+
+    <div id="not-found"
+      class="hidden rounded-3xl border border-emerald-400/15 bg-[#070e13]/85 px-6 py-16 text-center text-sm text-slate-400">
+      Device not found.
+    </div>
+
+    <div id="content" class="hidden grid grid-cols-1 gap-5 lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-6">
+      <!-- Left Column: Device Details & Hard Drives -->
+      <div class="flex min-w-0 flex-col gap-5">
+        <section id="detail-card"
+          class="divide-y divide-emerald-400/10 overflow-hidden rounded-2xl border border-emerald-400/15 bg-[#070e13]/85 shadow-lg shadow-black/40 backdrop-blur-xl sm:rounded-3xl">
+        </section>
+
+        <section>
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-emerald-300/70">Hard Drives (Click to
+            browse files)</h2>
+          <div id="drives-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Drive File Browser -->
+      <section
+        class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-400/15 bg-[#070e13]/85 shadow-lg shadow-black/40 backdrop-blur-xl sm:rounded-3xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-400/10 px-5 py-4">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <i data-lucide="folder-open" class="h-4 w-4 shrink-0 text-cyan-400"></i>
+            <span id="browser-path" class="truncate text-sm font-medium text-emerald-200 tabular">Select a hard drive</span>
+          </div>
+          <input id="upload-input" type="file" multiple class="hidden" />
+          <div
+            class="inline-flex shrink-0 items-center divide-x divide-emerald-400/15 overflow-hidden rounded-xl border border-emerald-400/20 border-t-emerald-300/30 bg-[#08131a]/80 shadow-inner backdrop-blur-xl">
+            <button id="up-btn" disabled title="Up" aria-label="Up"
+              class="inline-flex items-center justify-center px-3 py-2 text-emerald-200 transition-transform duration-100 ease-out hover:bg-emerald-400/10 hover:text-emerald-100 active:scale-95 active:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="lucide lucide-arrow-left preview-icon h-4 w-4">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </button>
+            <button id="upload-btn" disabled title="Upload to current folder" aria-label="Upload"
+              class="inline-flex items-center justify-center px-3 py-2 text-emerald-200 transition-transform duration-100 ease-out hover:bg-emerald-400/10 hover:text-emerald-100 active:scale-95 active:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100">
+              <i data-lucide="upload" class="h-4 w-4"></i>
+            </button>
+            <button id="refresh-btn" disabled title="Refresh" aria-label="Refresh"
+              class="inline-flex items-center justify-center px-3 py-2 text-emerald-200 transition-transform duration-100 ease-out hover:bg-emerald-400/10 hover:text-emerald-100 active:scale-95 active:bg-emerald-400/15 disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100">
+              <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="browser-status"
+          class="hidden border-b border-emerald-400/10 bg-emerald-400/[0.03] px-5 py-2 text-xs text-emerald-300"></div>
+
+        <div id="file-list" class="divide-y divide-emerald-400/10">
+          <div class="px-6 py-16 text-center text-sm text-slate-400">
+            Click a hard drive on the left to view its files.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Apple-style File Action Sheet Popup (Cyber Theme) -->
+  <div id="file-modal-scrim" class="hidden fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"></div>
+  <div id="file-modal" role="dialog" aria-modal="true" aria-hidden="true"
+    class="hidden fixed inset-0 z-50 flex items-end justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center sm:pb-4">
+    <div id="file-modal-panel" class="w-full max-w-sm space-y-2.5" style="transform: scale(0.94); opacity: 0;">
+      <div
+        class="overflow-hidden rounded-2xl border border-emerald-400/20 border-t-emerald-400/35 bg-[#071016]/92 shadow-2xl backdrop-blur-2xl backdrop-saturate-150">
+        <div class="border-b border-emerald-400/15 px-4 py-3 text-center">
+          <p id="file-modal-name" class="truncate text-sm font-semibold text-white"></p>
+          <p id="file-modal-size" class="mt-0.5 text-xs text-emerald-300/70 tabular"></p>
+        </div>
+        <div class="grid grid-cols-3 divide-x divide-emerald-400/15">
+          <button id="modal-open-btn" type="button" title="Open / Run" aria-label="Open / Run"
+            class="flex items-center justify-center py-4 text-emerald-300 hover:bg-emerald-400/10 hover:text-emerald-200 active:scale-[0.96]">
+            <i data-lucide="play" class="h-5 w-5"></i>
+          </button>
+          <a id="modal-download-btn" href="#" title="Download" aria-label="Download"
+            class="flex items-center justify-center py-4 text-cyan-300 hover:bg-cyan-400/10 hover:text-cyan-200 active:scale-[0.96]">
+            <i data-lucide="download" class="h-5 w-5"></i>
+          </a>
+          <button id="modal-delete-btn" type="button" title="Delete" aria-label="Delete"
+            class="flex items-center justify-center py-4 text-rose-400 hover:bg-rose-500/15 active:scale-[0.96]">
+            <i data-lucide="trash-2" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+      <button id="modal-cancel-btn" type="button"
+        class="w-full rounded-2xl border border-emerald-400/20 bg-[#071016]/95 px-4 py-3.5 text-sm font-semibold text-white shadow-xl backdrop-blur-2xl hover:bg-emerald-950/60 active:scale-[0.98]">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <script>
+    window.lucide?.createIcons();
+
+    const params = new URLSearchParams(window.location.search);
+    const deviceId = params.get("id") || "";
+    const initialPath = params.get("path") || "";
+    let currentDevice = null;
+    let currentPath = "";
+    let parentPath = null;
+    let initialDriveOpened = false;
+    let loadSeq = 0;
+    let isUploading = false;
+    let lastActionsOnline = null;
+    let lastDetailKey = "";
+    let lastDrivesKey = "";
+
+    if (!deviceId) {
+      document.getElementById("not-found").classList.remove("hidden");
+    }
+
+    async function parseJsonSafe(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { detail: text || `HTTP ${res.status}` };
+      }
+    }
+
+    function syncUrlPath(path, pushHistory = false) {
+      const next = new URL(window.location.href);
+      next.searchParams.set("id", deviceId);
+      if (path) {
+        next.searchParams.set("path", path);
+      } else {
+        next.searchParams.delete("path");
+      }
+      if (next.toString() === window.location.href) return;
+      if (pushHistory) {
+        window.history.pushState({ path }, "", next);
+      } else {
+        window.history.replaceState({ path }, "", next);
+      }
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+      const val = bytes / Math.pow(1024, i);
+      return `${i === 0 ? val : val.toFixed(1)} ${units[i]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderDevice(d) {
+      currentDevice = d;
+      document.getElementById("not-found").classList.add("hidden");
+      document.getElementById("content").classList.remove("hidden");
+
+      const isOnline = d.status === "online";
+      document.getElementById("dev-name").textContent = d.name;
+      document.getElementById("dev-id").textContent = d.device_id;
+
+      let iconsDirty = false;
+      if (lastActionsOnline !== isOnline) {
+        lastActionsOnline = isOnline;
+        document.getElementById("dev-actions").innerHTML = `
+          <button id="ping-btn" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-initial sm:py-2" ${isOnline ? "" : "disabled"}>
+            <i data-lucide="radio" class="h-4 w-4"></i>
+            <span>Send Ping</span>
+          </button>
+          <button id="delete-btn" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/15 px-4 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/25 active:scale-[0.98] sm:flex-initial sm:py-2">
+            <i data-lucide="trash-2" class="h-4 w-4"></i>
+            <span>Delete</span>
+          </button>
+        `;
+        iconsDirty = true;
+      }
+
+      const pingText = d.last_ping_ms != null ? `${d.last_ping_ms} ms` : "—";
+      const cpu = d.metadata && d.metadata.cpu_count ? `${d.metadata.cpu_count} cores` : "—";
+      const rows = [
+        ["Status", `<span class="font-medium ${isOnline ? "text-emerald-400" : "text-rose-400"}">${isOnline ? "Online" : "Offline"}</span>`],
+        ["System", `${escapeHtml(d.os_name)} (${escapeHtml(d.arch)})`],
+        ["CPU", escapeHtml(cpu)],
+        ["Local IP", escapeHtml(d.local_ip)],
+        ["Peer IP", escapeHtml(d.remote_ip)],
+        ["Connected", escapeHtml(formatTime(d.connected_at))],
+        ["Last Seen", escapeHtml(formatTime(d.last_seen))],
+        ["Latency", escapeHtml(pingText)],
+      ];
+
+      const detailKey = JSON.stringify(rows);
+      if (detailKey !== lastDetailKey) {
+        lastDetailKey = detailKey;
+        document.getElementById("detail-card").innerHTML = rows
+          .map(
+            ([label, value]) => `
+              <div class="grid grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-3 px-4 py-3 text-sm sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+                <span class="whitespace-nowrap text-slate-400">${label}</span>
+                <span class="min-w-0 break-all text-right font-medium text-white tabular">${value}</span>
+              </div>`
+          )
+          .join("");
+      }
+
+      const drives = (d.metadata && Array.isArray(d.metadata.drives)) ? d.metadata.drives : [];
+      const drivesEl = document.getElementById("drives-list");
+      const drivesKey = JSON.stringify({ drives, activeDrive: currentPath.slice(0, 3).toUpperCase() });
+      if (drivesKey !== lastDrivesKey) {
+        lastDrivesKey = drivesKey;
+        if (drives.length === 0) {
+          drivesEl.innerHTML = `<div class="rounded-2xl border border-emerald-400/15 bg-[#070e13]/85 px-4 py-4 text-sm text-slate-400">No drives reported.</div>`;
+        } else {
+          drivesEl.innerHTML = drives
+            .map((drv) => {
+              const pct = Math.min(100, Math.max(0, Number(drv.percent) || 0));
+              const drvName = String(drv.drive || "");
+              const active = Boolean(drvName) && currentPath.toUpperCase().startsWith(drvName.toUpperCase());
+              return `
+                <button type="button" class="drive-btn w-full rounded-2xl border ${active ? "border-emerald-400/60 bg-emerald-500/10" : "border-emerald-400/15 bg-[#070e13]/85 hover:bg-emerald-400/[0.06]"} px-4 py-3.5 text-left active:scale-[0.99]" data-drive="${escapeHtml(drv.drive)}">
+                  <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="inline-flex items-center gap-2 font-semibold text-white">
+                      <i data-lucide="hard-drive" class="h-4 w-4 text-emerald-400"></i>
+                      ${escapeHtml(drv.drive)}
+                    </span>
+                    <span class="text-slate-400 tabular">${escapeHtml(drv.used_gb)} / ${escapeHtml(drv.total_gb)} GB</span>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${pct}%"></div>
+                  </div>
+                  <div class="mt-1.5 text-xs text-emerald-300/65 tabular">${escapeHtml(drv.free_gb)} GB free</div>
+                </button>
+              `;
+            })
+            .join("");
+        }
+        iconsDirty = true;
+      }
+
+      if (iconsDirty) window.lucide?.createIcons();
+
+      if (!isOnline) {
+        document.getElementById("upload-btn").disabled = true;
+        document.getElementById("refresh-btn").disabled = true;
+        document.getElementById("up-btn").disabled = true;
+      } else if (currentPath) {
+        document.getElementById("upload-btn").disabled = isUploading;
+        document.getElementById("refresh-btn").disabled = false;
+        document.getElementById("up-btn").disabled = !parentPath;
+      }
+
+      if (!initialDriveOpened && isOnline && (initialPath || drives.length > 0)) {
+        initialDriveOpened = true;
+        loadDirectory(initialPath || drives[0].drive, false);
+      }
+    }
+
+    async function loadDirectory(path, pushHistory = true) {
+      if (!currentDevice || currentDevice.status !== "online") {
+        document.getElementById("file-list").innerHTML =
+          `<div class="px-6 py-16 text-center text-sm text-rose-400">Device is offline. Cannot browse files.</div>`;
+        return;
+      }
+
+      const mySeq = ++loadSeq;
+      currentPath = path;
+      document.getElementById("browser-path").textContent = path;
+      document.getElementById("refresh-btn").disabled = false;
+      document.getElementById("upload-btn").disabled = false;
+      document.getElementById("file-list").innerHTML =
+        `<div class="px-6 py-16 text-center text-sm text-slate-400">Loading files…</div>`;
+      if (currentDevice) renderDevice(currentDevice);
+
+      try {
+        const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/files?path=${encodeURIComponent(path)}`, {
+          cache: "no-store",
+        });
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await parseJsonSafe(res);
+        if (mySeq !== loadSeq) return;
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to list directory");
+        }
+        currentPath = data.path || path;
+        parentPath = data.parent || null;
+        document.getElementById("browser-path").textContent = currentPath;
+        document.getElementById("up-btn").disabled = !parentPath;
+        syncUrlPath(currentPath, pushHistory);
+
+        if (data.error) {
+          document.getElementById("file-list").innerHTML =
+            `<div class="px-6 py-16 text-center text-sm text-rose-400">${escapeHtml(data.error)}</div>`;
+          return;
+        }
+
+        const entries = data.entries || [];
+        if (entries.length === 0) {
+          document.getElementById("file-list").innerHTML =
+            `<div class="px-6 py-16 text-center text-sm text-slate-400">Empty folder.</div>`;
+          return;
+        }
+
+        document.getElementById("file-list").innerHTML = entries
+          .map((e) => {
+            if (e.is_dir) {
+              return `
+                <button type="button" class="dir-entry flex w-full items-center justify-between gap-4 px-5 py-3 text-left text-sm hover:bg-emerald-400/[0.05] active:bg-emerald-400/10" data-path="${escapeHtml(e.path)}">
+                  <span class="flex min-w-0 items-center gap-3">
+                    <i data-lucide="folder" class="h-4 w-4 shrink-0 text-cyan-400"></i>
+                    <span class="truncate font-medium text-white">${escapeHtml(e.name)}</span>
+                  </span>
+                  <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-emerald-400/50"></i>
+                </button>
+              `;
+            }
+            return `
+              <button type="button" class="file-entry flex w-full items-center justify-between gap-4 px-5 py-3 text-left text-sm hover:bg-emerald-400/[0.05] active:bg-emerald-400/10" data-path="${escapeHtml(e.path)}" data-name="${escapeHtml(e.name)}" data-size="${escapeHtml(formatBytes(e.size))}">
+                <span class="flex min-w-0 flex-1 items-center gap-3">
+                  <i data-lucide="file" class="h-4 w-4 shrink-0 text-emerald-300/60"></i>
+                  <span class="truncate text-slate-200">${escapeHtml(e.name)}</span>
+                </span>
+                <span class="shrink-0 text-xs text-emerald-300/65 tabular">${escapeHtml(formatBytes(e.size))}</span>
+              </button>
+            `;
+          })
+          .join("");
+        window.lucide?.createIcons();
+      } catch (err) {
+        if (mySeq !== loadSeq) return;
+        document.getElementById("file-list").innerHTML =
+          `<div class="px-6 py-16 text-center text-sm text-rose-400">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function setBrowserStatus(msg, isError = false) {
+      const el = document.getElementById("browser-status");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.classList.remove("hidden", "text-rose-400", "text-emerald-400", "text-emerald-300");
+      el.classList.add(isError ? "text-rose-400" : "text-emerald-400");
+      el.textContent = msg;
+    }
+
+    const UPLOAD_CHUNK_BYTES = 1024 * 1024;
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const comma = result.indexOf(",");
+          resolve(comma >= 0 ? result.slice(comma + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("Failed to read file chunk"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function postUploadJson(action, payload, fallbackError) {
+      const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/files/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return null;
+      }
+      const data = await parseJsonSafe(res);
+      if (!res.ok) throw new Error(data.detail || fallbackError);
+      return data;
+    }
+
+    async function uploadFilesToCurrentPath(files) {
+      if (!currentPath || !files || files.length === 0 || isUploading) return;
+      isUploading = true;
+      document.getElementById("upload-btn").disabled = true;
+      try {
+        for (const file of files) {
+          setBrowserStatus(`Uploading ${file.name} (0%)…`);
+          const started = await postUploadJson(
+            "upload-start",
+            { path: currentPath, filename: file.name },
+            `Failed to start upload for ${file.name}`
+          );
+          if (!started) return;
+          const uploadId = started.upload_id;
+          let completed = false;
+          try {
+            let offset = 0;
+            while (offset < file.size) {
+              const chunkBlob = file.slice(offset, offset + UPLOAD_CHUNK_BYTES);
+              const chunkB64 = await blobToBase64(chunkBlob);
+              const chunkRes = await postUploadJson(
+                "upload-chunk",
+                { upload_id: uploadId, chunk_b64: chunkB64 },
+                `Failed to upload chunk for ${file.name}`
+              );
+              if (!chunkRes) return;
+              offset += chunkBlob.size;
+              const pct = Math.min(100, Math.round((offset / file.size) * 100));
+              setBrowserStatus(`Uploading ${file.name} (${pct}%)…`);
+            }
+            const finished = await postUploadJson(
+              "upload-finish",
+              { upload_id: uploadId },
+              `Failed to finalize ${file.name}`
+            );
+            if (!finished) return;
+            completed = true;
+          } finally {
+            if (!completed && uploadId) {
+              fetch(`/api/devices/${encodeURIComponent(deviceId)}/files/upload-abort`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ upload_id: uploadId }),
+              }).catch(() => {});
+            }
+          }
+        }
+        setBrowserStatus(`Uploaded ${files.length} file(s) to ${currentPath}`);
+        await loadDirectory(currentPath, false);
+      } catch (err) {
+        setBrowserStatus(err.message, true);
+      } finally {
+        isUploading = false;
+        const canUpload = Boolean(currentPath) && Boolean(currentDevice) && currentDevice.status === "online";
+        document.getElementById("upload-btn").disabled = !canUpload;
+        document.getElementById("upload-input").value = "";
+      }
+    }
+
+    async function openEntry(targetPath, name) {
+      try {
+        setBrowserStatus(`Opening ${name} on client PC…`);
+        const res = await fetch(
+          `/api/devices/${encodeURIComponent(deviceId)}/files/open?path=${encodeURIComponent(targetPath)}`,
+          { method: "POST" }
+        );
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await parseJsonSafe(res);
+        if (!res.ok) throw new Error(data.detail || `Failed to open ${name}`);
+        setBrowserStatus(`Opened ${name} on client PC`);
+      } catch (err) {
+        setBrowserStatus(err.message, true);
+      }
+    }
+
+    async function deleteEntry(targetPath, name) {
+      if (!confirm(`Delete "${name}"?`)) return;
+      try {
+        setBrowserStatus(`Deleting ${name}…`);
+        const res = await fetch(
+          `/api/devices/${encodeURIComponent(deviceId)}/files?path=${encodeURIComponent(targetPath)}`,
+          { method: "DELETE" }
+        );
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await parseJsonSafe(res);
+        if (!res.ok) throw new Error(data.detail || `Failed to delete ${name}`);
+        setBrowserStatus(`Deleted ${name}`);
+        await loadDirectory(currentPath, false);
+      } catch (err) {
+        setBrowserStatus(err.message, true);
+      }
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fileModal = document.getElementById("file-modal");
+    const fileModalScrim = document.getElementById("file-modal-scrim");
+    const fileModalPanel = document.getElementById("file-modal-panel");
+    let activeFile = null;
+    const modalSpring = { s: 0.94, v: 0, target: 0.94, raf: null, lastT: 0 };
+
+    function renderModalTransform(scale) {
+      modalSpring.s = scale;
+      const opacity = Math.max(0, Math.min(1, (scale - 0.94) / 0.06));
+      fileModalPanel.style.transform = `scale(${scale})`;
+      fileModalPanel.style.opacity = String(opacity);
+    }
+
+    function animateModalTo(targetScale, onDone) {
+      modalSpring.target = targetScale;
+      if (reducedMotion.matches) {
+        if (modalSpring.raf) cancelAnimationFrame(modalSpring.raf);
+        modalSpring.raf = null;
+        modalSpring.v = 0;
+        renderModalTransform(targetScale);
+        if (onDone) onDone();
+        return;
+      }
+      if (modalSpring.raf) cancelAnimationFrame(modalSpring.raf);
+      modalSpring.lastT = performance.now();
+      const response = 0.24;
+      const omega = (2 * Math.PI) / response;
+      const c = 2 * 1.0 * omega;
+      const k = omega * omega;
+
+      function step(now) {
+        const dt = Math.min((now - modalSpring.lastT) / 1000, 0.032);
+        modalSpring.lastT = now;
+        const disp = modalSpring.s - modalSpring.target;
+        const accel = -k * disp - c * modalSpring.v;
+        modalSpring.v += accel * dt;
+        modalSpring.s += modalSpring.v * dt;
+        renderModalTransform(modalSpring.s);
+        if (Math.abs(disp) < 0.001 && Math.abs(modalSpring.v) < 0.01) {
+          renderModalTransform(modalSpring.target);
+          modalSpring.v = 0;
+          modalSpring.raf = null;
+          if (onDone) onDone();
+          return;
+        }
+        modalSpring.raf = requestAnimationFrame(step);
+      }
+      modalSpring.raf = requestAnimationFrame(step);
+    }
+
+    function openFileModal(path, name, size) {
+      activeFile = { path, name };
+      document.getElementById("file-modal-name").textContent = name;
+      document.getElementById("file-modal-size").textContent = size;
+      document.getElementById("modal-download-btn").href =
+        `/api/devices/${encodeURIComponent(deviceId)}/files/download?path=${encodeURIComponent(path)}`;
+      fileModalScrim.classList.remove("hidden");
+      fileModal.classList.remove("hidden");
+      fileModal.setAttribute("aria-hidden", "false");
+      window.lucide?.createIcons();
+      renderModalTransform(0.94);
+      animateModalTo(1.0);
+    }
+
+    function closeFileModal() {
+      activeFile = null;
+      fileModal.setAttribute("aria-hidden", "true");
+      animateModalTo(0.94, () => {
+        fileModal.classList.add("hidden");
+        fileModalScrim.classList.add("hidden");
+      });
+    }
+
+    fileModalScrim.addEventListener("click", closeFileModal);
+    fileModal.addEventListener("click", (e) => {
+      if (e.target === fileModal) closeFileModal();
+    });
+    document.getElementById("modal-cancel-btn").addEventListener("click", closeFileModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeFile) closeFileModal();
+    });
+
+    document.getElementById("modal-open-btn").addEventListener("click", async () => {
+      if (!activeFile) return;
+      const target = activeFile;
+      closeFileModal();
+      await openEntry(target.path, target.name);
+    });
+    document.getElementById("modal-download-btn").addEventListener("click", () => {
+      setTimeout(closeFileModal, 120);
+    });
+    document.getElementById("modal-delete-btn").addEventListener("click", async () => {
+      if (!activeFile) return;
+      const target = activeFile;
+      closeFileModal();
+      await deleteEntry(target.path, target.name);
+    });
+
+    document.body.addEventListener("click", async (e) => {
+      const pingBtn = e.target.closest("#ping-btn");
+      if (pingBtn) {
+        if (pingBtn.disabled) return;
+        const label = pingBtn.querySelector("span");
+        pingBtn.disabled = true;
+        if (label) label.textContent = "Pinging…";
+        try {
+          const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}/ping`, { method: "POST" });
+          if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          setBrowserStatus(res.ok ? "Ping sent to device" : "Failed to ping device", !res.ok);
+        } catch {
+          setBrowserStatus("Failed to ping device", true);
+        } finally {
+          if (label) label.textContent = "Send Ping";
+          pingBtn.disabled = !currentDevice || currentDevice.status !== "online";
+        }
+        return;
+      }
+      const deleteBtn = e.target.closest("#delete-btn");
+      if (deleteBtn) {
+        if (deleteBtn.disabled) return;
+        if (!confirm("Delete this device from the dashboard?")) return;
+        deleteBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" });
+          if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (!res.ok) {
+            const data = await parseJsonSafe(res);
+            setBrowserStatus(data.detail || "Failed to delete device", true);
+            deleteBtn.disabled = false;
+            return;
+          }
+          window.location.href = "/";
+        } catch {
+          setBrowserStatus("Failed to delete device", true);
+          deleteBtn.disabled = false;
+        }
+        return;
+      }
+      const fileEntry = e.target.closest(".file-entry");
+      if (fileEntry && fileEntry.dataset.path) {
+        openFileModal(fileEntry.dataset.path, fileEntry.dataset.name || "", fileEntry.dataset.size || "");
+        return;
+      }
+      const driveBtn = e.target.closest(".drive-btn");
+      if (driveBtn && driveBtn.dataset.drive) {
+        setBrowserStatus("");
+        loadDirectory(driveBtn.dataset.drive);
+        return;
+      }
+      const dirEntry = e.target.closest(".dir-entry");
+      if (dirEntry && dirEntry.dataset.path) {
+        setBrowserStatus("");
+        loadDirectory(dirEntry.dataset.path);
+      }
+    });
+
+    document.getElementById("upload-btn").addEventListener("click", () => {
+      if (currentPath) document.getElementById("upload-input").click();
+    });
+    document.getElementById("upload-input").addEventListener("change", (e) => {
+      uploadFilesToCurrentPath(e.target.files);
+    });
+    document.getElementById("up-btn").addEventListener("click", () => {
+      setBrowserStatus("");
+      if (parentPath) loadDirectory(parentPath);
+    });
+    document.getElementById("refresh-btn").addEventListener("click", () => {
+      setBrowserStatus("");
+      if (currentPath) loadDirectory(currentPath, false);
+    });
+
+    window.addEventListener("popstate", () => {
+      const p = new URLSearchParams(window.location.search).get("path") || "";
+      const fallbackDrive = currentDevice?.metadata?.drives?.[0]?.drive || "";
+      const target = p || fallbackDrive;
+      if (target) {
+        setBrowserStatus("");
+        loadDirectory(target, false);
+      }
+    });
+
+    function handleSnapshot(snap) {
+      if (!deviceId) return;
+      const dev = (snap.devices || []).find((d) => d.device_id === deviceId);
+      if (dev) {
+        renderDevice(dev);
+      } else {
+        document.getElementById("content").classList.add("hidden");
+        document.getElementById("not-found").classList.remove("hidden");
+      }
+    }
+
+    let wsConnected = false;
+    let wsReconnectTimer = null;
+
+    function syncDevices() {
+      fetch("/api/devices", { cache: "no-store" })
+        .then((r) => {
+          if (r.status === 401) {
+            window.location.href = "/login";
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
+        .then((data) => {
+          if (data) handleSnapshot(data);
+        })
+        .catch(() => { });
+    }
+
+    function connectDashboardWs() {
+      if (wsReconnectTimer) {
+        clearTimeout(wsReconnectTimer);
+        wsReconnectTimer = null;
+      }
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${window.location.host}/ws/dashboard`);
+      ws.onopen = () => {
+        wsConnected = true;
+      };
+      ws.onmessage = (event) => {
+        try {
+          handleSnapshot(JSON.parse(event.data));
+        } catch { }
+      };
+      ws.onclose = (event) => {
+        wsConnected = false;
+        if (event.code === 1008) {
+          window.location.href = "/login";
+          return;
+        }
+        wsReconnectTimer = setTimeout(connectDashboardWs, 2000);
+      };
+    }
+
+    setInterval(() => {
+      if (!wsConnected) syncDevices();
+    }, 3000);
+
+    syncDevices();
+    connectDashboardWs();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Connected Devices</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "-apple-system", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html,
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-color: #03060a;
+      color: #ecfdf5;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .safe-main {
+      padding-top: max(1.5rem, env(safe-area-inset-top));
+      padding-bottom: max(3.5rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+  </style>
+</head>
+
+<body class="min-h-[100dvh] bg-[#03060a] text-[#ecfdf5] selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Ambient cyber glow + grid -->
+  <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden cyber-grid">
+    <div class="absolute -top-44 left-1/2 h-[32rem] w-[58rem] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[140px]"></div>
+    <div class="absolute top-1/3 right-[-10%] h-[24rem] w-[24rem] rounded-full bg-cyan-500/10 blur-[130px]"></div>
+  </div>
+
+  <main class="safe-main relative z-10 mx-auto max-w-6xl sm:px-6 lg:px-8">
+
+    <!-- Bento Grid Stats -->
+    <section class="mb-5 grid grid-cols-1 gap-3 min-[340px]:grid-cols-2 sm:mb-6 sm:gap-3.5 lg:grid-cols-4">
+      <div
+        class="bento-card group relative overflow-hidden rounded-2xl border border-emerald-400/15 border-t-emerald-400/25 bg-[#070e13]/85 p-4 shadow-lg shadow-black/40 backdrop-blur-xl lg:p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/70">Online</span>
+          <i data-lucide="wifi" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <div id="stat-online"
+          class="tabular font-display mt-2.5 text-3xl font-bold tracking-tight text-emerald-300 lg:mt-2 lg:text-2xl">0
+        </div>
+        <p class="mt-0.5 text-xs text-slate-400">Active WebSocket links</p>
+      </div>
+
+      <div
+        class="bento-card group relative overflow-hidden rounded-2xl border border-emerald-400/15 border-t-rose-400/25 bg-[#070e13]/85 p-4 shadow-lg shadow-black/40 backdrop-blur-xl lg:p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Offline</span>
+          <i data-lucide="wifi-off" class="h-4 w-4 text-rose-400"></i>
+        </div>
+        <div id="stat-offline"
+          class="tabular font-display mt-2.5 text-3xl font-bold tracking-tight text-rose-300 lg:mt-2 lg:text-2xl">0</div>
+        <p class="mt-0.5 text-xs text-slate-400">Disconnected nodes</p>
+      </div>
+
+      <div
+        class="bento-card group relative overflow-hidden rounded-2xl border border-emerald-400/15 border-t-cyan-400/25 bg-[#070e13]/85 p-4 shadow-lg shadow-black/40 backdrop-blur-xl lg:p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300/70">Total Seen</span>
+          <i data-lucide="layers" class="h-4 w-4 text-cyan-400"></i>
+        </div>
+        <div id="stat-total"
+          class="tabular font-display mt-2.5 text-3xl font-bold tracking-tight text-white lg:mt-2 lg:text-2xl">0</div>
+        <p class="mt-0.5 text-xs text-slate-400">Registered devices</p>
+      </div>
+
+      <div
+        class="bento-card group relative overflow-hidden rounded-2xl border border-emerald-400/15 border-t-emerald-400/25 bg-[#070e13]/85 p-4 shadow-lg shadow-black/40 backdrop-blur-xl lg:p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300/70">Uptime</span>
+          <i data-lucide="activity" class="h-4 w-4 text-emerald-400"></i>
+        </div>
+        <div id="stat-uptime"
+          class="tabular font-display mt-2.5 text-3xl font-bold tracking-tight text-cyan-300 lg:mt-2 lg:text-2xl">0s</div>
+        <p class="mt-0.5 text-xs text-slate-400">Server session</p>
+      </div>
+    </section>
+
+    <!-- Bento Device List Panel -->
+    <section
+      class="scroll-panel overflow-hidden rounded-3xl border border-emerald-400/15 bg-[#070e13]/80 shadow-xl shadow-black/50 backdrop-blur-xl">
+      <div id="device-list" class="divide-y divide-emerald-400/10">
+        <div class="px-6 py-16 text-center text-sm text-slate-400">
+          Waiting for devices to connect…
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Initialize Lucide icons safely
+    window.lucide?.createIcons();
+
+    let lastSnapshot = { devices: [], online: 0, offline: 0, total: 0, server_uptime_sec: 0 };
+    let lastDevicesKey = "";
+
+    function formatDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) return `${h}h ${m}m`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderSnapshot(data) {
+      lastSnapshot = data;
+      document.getElementById("stat-online").textContent = data.online ?? 0;
+      document.getElementById("stat-offline").textContent = data.offline ?? 0;
+      document.getElementById("stat-total").textContent = data.total ?? 0;
+      document.getElementById("stat-uptime").textContent = formatDuration(data.server_uptime_sec ?? 0);
+
+      const listEl = document.getElementById("device-list");
+      const devices = data.devices || [];
+      const nextKey = JSON.stringify(devices);
+      if (nextKey === lastDevicesKey) return;
+      lastDevicesKey = nextKey;
+
+      if (devices.length === 0) {
+        listEl.innerHTML = `<div class="px-6 py-16 text-center text-sm text-slate-400">No devices connected yet.</div>`;
+      } else {
+        listEl.innerHTML = devices.map((d) => {
+          const isOnline = d.status === "online";
+          const pingText = d.last_ping_ms != null ? `${d.last_ping_ms} ms` : "—";
+          return `
+            <a href="/device?id=${encodeURIComponent(d.device_id)}" class="device-row grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-4 hover:bg-emerald-400/[0.05] active:bg-emerald-400/[0.09] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <div class="flex min-w-0 items-center gap-3.5">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-full ${isOnline ? "bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.75)]" : "bg-rose-400"}"></span>
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-semibold text-white">${escapeHtml(d.name)}</div>
+                  <div class="truncate text-xs text-emerald-300/60 tabular">${escapeHtml(d.device_id)}</div>
+                  <div class="mt-0.5 truncate text-[11px] text-slate-400 md:hidden tabular">${escapeHtml(d.os_name)} · ${escapeHtml(d.local_ip)}</div>
+                </div>
+              </div>
+
+              <div class="hidden min-w-0 md:block">
+                <div class="truncate text-sm font-medium text-slate-200">${escapeHtml(d.os_name)}</div>
+                <div class="truncate text-xs text-slate-400">${escapeHtml(d.arch)}</div>
+              </div>
+
+              <div class="hidden min-w-0 md:block">
+                <div class="truncate text-sm font-medium text-cyan-300 tabular">${escapeHtml(d.local_ip)}</div>
+                <div class="truncate text-xs text-slate-400 tabular">Ping ${escapeHtml(pingText)} · ${escapeHtml(formatTime(d.last_seen))}</div>
+              </div>
+
+              <i data-lucide="chevron-right" class="h-4 w-4 text-emerald-400/50"></i>
+            </a>
+          `;
+        }).join("");
+        window.lucide?.createIcons();
+      }
+    }
+
+    let wsConnected = false;
+    let wsReconnectTimer = null;
+
+    function syncDevices() {
+      fetch("/api/devices", { cache: "no-store" })
+        .then((r) => {
+          if (r.status === 401) {
+            window.location.href = "/login";
+            return null;
+          }
+          return r.ok ? r.json() : null;
+        })
+        .then((data) => {
+          if (data) renderSnapshot(data);
+        })
+        .catch(() => { });
+    }
+
+    function connectDashboardWs() {
+      if (wsReconnectTimer) {
+        clearTimeout(wsReconnectTimer);
+        wsReconnectTimer = null;
+      }
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${window.location.host}/ws/dashboard`);
+
+      ws.onopen = () => {
+        wsConnected = true;
+      };
+      ws.onmessage = (event) => {
+        try {
+          renderSnapshot(JSON.parse(event.data));
+        } catch (err) {
+          console.error(err);
+        }
+      };
+      ws.onclose = (event) => {
+        wsConnected = false;
+        if (event.code === 1008) {
+          window.location.href = "/login";
+          return;
+        }
+        wsReconnectTimer = setTimeout(connectDashboardWs, 2000);
+      };
+    }
+
+    setInterval(() => {
+      if (typeof lastSnapshot.server_uptime_sec === "number") {
+        lastSnapshot.server_uptime_sec += 1;
+        document.getElementById("stat-uptime").textContent = formatDuration(lastSnapshot.server_uptime_sec);
+      }
+    }, 1000);
+
+    setInterval(() => {
+      if (!wsConnected) syncDevices();
+    }, 3000);
+
+    syncDevices();
+    connectDashboardWs();
+  </script>
+</body>
+
+</html>
